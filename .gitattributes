@@ -1,0 +1,4 @@
+# Keep script line endings correct regardless of core.autocrlf.
+*.sh    text eol=lf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf

@@ -41,6 +41,7 @@
 *.dwo
 
 # Directories
+ThirdParty/*
 _3rdparty/*
 _ide/*
 _build/*

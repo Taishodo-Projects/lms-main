@@ -1,0 +1,2 @@
+[ Linux - AMD64 ]
+https://github.com/Dev-Libraries/qt-builder/releases/download/v6.12.1/libqt_6.12.1-Ubuntu24.04-amd64.zip
