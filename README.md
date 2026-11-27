@@ -1,30 +1,6 @@
 How to setup environment.
 
-1. Install vcpkg
-    Clone: 
-        git clone https://github.com/microsoft/vcpkg.git _vcpkg
-
-    Update:
-        PS:     cd _vcpkg; .\bootstrap-vcpkg.bat
-        CMD:    cd _vcpkg && bootstrap-vcpkg.bat
-        Bash:   cd _vcpkg && ./bootstrap-vcpkg.sh
-
-    Install:
-        PS:     ./vcpkg.exe integrate install
-        CMD:    .\vcpkg.exe integrate install
-        Bash:   .\vcpkg.exe integrate install
-
-    Install QT6:
-        ./vcpkg.exe install qttools:x64-windows --recurse --clean-after-build
-        ./vcpkg install qtserialport:x64-windows --clean-after-build
-
-
-2. Run configuration
-    Cd to root directory
-    Run: python generator.py
-
-
-Third-party packages (ThirdParty/)
+1. Install third-party packages (ThirdParty/)
     ThirdParty.txt lists the zip packages per target, one URL (or local path) per line,
     under a "[ <OS> - <ARCH> ]" section: OS = Windows | Linux | MacOS, ARCH = AMD64 | ARM64.
 
@@ -38,4 +14,20 @@ Third-party packages (ThirdParty/)
     Options:
         --target <OS>-<ARCH>    Use another section, e.g. --target Windows-AMD64
         --force                 Download and extract again even if already installed
-    
+
+
+2. Run configuration
+    Cd to root directory
+    Run: python generator.py [<os>.<arch>]
+
+        <os>.<arch>     windows.amd64, windows.arm64, linux.amd64, linux.arm64, macos.amd64, macos.arm64
+                        Default: this machine. The OS must match this machine.
+
+    generator.py sets LMS_TARGET_OS / LMS_TARGET_ARCH and runs CMake, which uses Qt from
+    ThirdParty/libqt_<version>/<OS>/<arch>/.
+    Project files go to _ide/<os>.<arch>/, binaries to _build/<os>.<arch>/.
+
+
+3. Build
+    Windows:        open _ide/windows.amd64/LMS.sln in Visual Studio
+    Linux/macOS:    cmake --build _ide/linux.amd64

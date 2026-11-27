@@ -1,5 +1,5 @@
 #include "NxLoginDialog.h"
-#include "ui_nxlogindialog.h"
+#include "ui_NxLoginDialog.h"
 #include "NxProtector.h"
 
 NxLoginDialog::NxLoginDialog( QWidget* parent ) : QDialog( parent ), ui( new Ui::LoginDialog )

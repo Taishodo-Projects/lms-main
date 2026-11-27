@@ -1,5 +1,5 @@
 #include "NxMainWindow.h"
-#include "ui_nxmainwindow.h"
+#include "ui_NxMainWindow.h"
 
 #include "QSignalBlocker"
 #include "QCloseEvent"

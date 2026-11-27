@@ -1,5 +1,5 @@
 ﻿#include "NxLOTSelector.h"
-#include "ui_nxlotselector.h"
+#include "ui_NxLOTSelector.h"
 #include "NxLOT.h"
 #include "NxConvert.h"
 #include "NxMarker.h"

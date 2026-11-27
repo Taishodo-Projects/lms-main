@@ -1,5 +1,5 @@
 #include "NxLOTWindow.h"
-#include "ui_nxlotwindow.h"
+#include "ui_NxLOTWindow.h"
 #include "NxLOTPropertyDialog.h"
 
 #include "QLabel"

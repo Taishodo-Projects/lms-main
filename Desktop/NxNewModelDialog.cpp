@@ -1,5 +1,5 @@
 #include "NxNewModelDialog.h"
-#include "ui_nxnewmodeldialog.h"
+#include "ui_NxNewModelDialog.h"
 #include "NxModel.h"
 #include "NxMessage.h"
 #include "NxIVProgram.h"

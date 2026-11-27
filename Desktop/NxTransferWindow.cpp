@@ -1,5 +1,5 @@
 #include "NxTransferWindow.h"
-#include "ui_nxtransferwindow.h"
+#include "ui_NxTransferWindow.h"
 #include "NxModel.h"
 #include "NxMarker.h"
 #include "NxPLC.h"

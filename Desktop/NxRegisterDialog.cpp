@@ -1,5 +1,5 @@
 #include "NxRegisterDialog.h"
-#include "ui_nxregisterdialog.h"
+#include "ui_NxRegisterDialog.h"
 #include "NxLicense.h"
 #include "NxMessage.h"
 

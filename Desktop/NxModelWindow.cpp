@@ -1,5 +1,5 @@
 #include "NxModelWindow.h"
-#include "ui_nxmodelwindow.h"
+#include "ui_NxModelWindow.h"
 #include "QSpacerItem"
 #include "QFileDialog"
 

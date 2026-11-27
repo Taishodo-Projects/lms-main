@@ -47,7 +47,7 @@ def check_qt():
 def check_sources():
     print("Checking source directory...")
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    source_dir = os.path.join(current_dir, "Sources")
+    source_dir = os.path.join(current_dir, "Desktop")
     if os.path.exists(source_dir) == False:
         print("Source directory not found.")
         return False
@@ -97,7 +97,7 @@ def check_version():
 def generate_ide_files():
     print("Generating IDE files...")
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    cmake_dir = os.path.join(current_dir, "Sources")
+    cmake_dir = os.path.join(current_dir, "Desktop")
     ide_dir = os.path.join(current_dir, "_ide")
     build_dir = os.path.join(current_dir, "_build")
     installer_dir = os.path.join(current_dir, "_installers")

@@ -1,5 +1,5 @@
 ﻿#include "NxMigrationDialog.h"
-#include "ui_nxmigrationdialog.h"
+#include "ui_NxMigrationDialog.h"
 
 #include "QFileDialog"
 

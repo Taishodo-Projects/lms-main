@@ -1,5 +1,5 @@
 #include "NxSettingsWindow.h"
-#include "ui_nxsettingswindow.h"
+#include "ui_NxSettingsWindow.h"
 #include "QLineEdit"
 
 #include "NxSettings.h"

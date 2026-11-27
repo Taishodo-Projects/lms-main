@@ -54,9 +54,9 @@ void MigrateLOTs( const QString& dir )
 
     std::set<QString> paramNames;
 
-    for ( auto& fileInfo : fileInfos )
+    for ( auto& entryInfo : fileInfos )
     {
-        QString lotName = fileInfo.baseName().toUpper();
+        QString lotName = entryInfo.baseName().toUpper();
         QString filePath = dir + "/" + lotName + ".lot";
 
         QFileInfo fileInfo( filePath );
@@ -124,9 +124,9 @@ void MigrateModels( const QString& dir )
 
     std::set<QString> paramNames;
 
-    for ( auto& fileInfo : fileInfos )
+    for ( auto& entryInfo : fileInfos )
     {
-        QString designName = fileInfo.baseName().toUpper();
+        QString designName = entryInfo.baseName().toUpper();
         QString filePath = dir + "/" + designName + ".model";
 
         QFileInfo fileInfo( filePath );

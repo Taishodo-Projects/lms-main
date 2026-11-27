@@ -1,5 +1,5 @@
 ﻿#include "NxLogWindow.h"
-#include "ui_nxlogwindow.h"
+#include "ui_NxLogWindow.h"
 
 
 NxLogWindow::NxLogWindow( QWidget* parent ) : QMainWindow( parent ), ui( new Ui::LogWindow )

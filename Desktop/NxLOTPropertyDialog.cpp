@@ -1,5 +1,5 @@
 #include "NxLOTPropertyDialog.h"
-#include "ui_nxlotpropertydialog.h"
+#include "ui_NxLOTPropertyDialog.h"
 #include "NxLOT.h"
 #include "NxModel.h"
 #include "NxDesign.h"
