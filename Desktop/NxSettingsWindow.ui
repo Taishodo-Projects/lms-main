@@ -580,8 +580,13 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>NxTableView</class>
+   <class>XTableView</class>
    <extends>QTableView</extends>
+   <header location="global">XTableView.h</header>
+  </customwidget>
+  <customwidget>
+   <class>NxTableView</class>
+   <extends>XTableView</extends>
    <header>NxTableView.h</header>
   </customwidget>
  </customwidgets>
