@@ -69,6 +69,9 @@ NxMainWindow::NxMainWindow( QWidget* parent ) : QMainWindow( parent ), ui( new U
     OnLockUI();
 #endif
 
+    // Debug: có debug.txt cạnh file chạy thì tự đăng nhập Admin (xem NxProtector::LoginForDebug).
+    Protector()->LoginForDebug();
+
     Theme()->SetTheme( "Default" );
     setWindowState( Qt::WindowMaximized );
 }

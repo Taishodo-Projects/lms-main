@@ -1,6 +1,7 @@
 ﻿#include "NxProtector.h"
 
 #include "QApplication"
+#include "QFile"
 
 #include "NxSettings.h"
 #include "NxFileManager.h"
@@ -29,25 +30,7 @@ bool NxProtector::Login( QString name, QString pass )
 
     if ( pass == setupPassword )
     {
-        m_pProfile = NxProfile::Create();
-        m_pProfile->SetID( name.trimmed().toLower() );
-        m_pProfile->SetName( name );
-        m_pProfile->SetPassword( pass );
-
-        if ( name == "Admin" )
-        {
-            m_pProfile->SetPermission( "ADMIN", true);
-        }
-        else if ( name == "Super" )
-        {
-            m_pProfile->SetPermission( "SUPER", true );
-        }
-        else if ( name == "Leader" )
-        {
-            m_pProfile->SetPermission( "LEADER", true );
-        }
-
-        qApp->postEvent( qApp, new NxEvent( NxEvent::eLoginEvent ) );
+        SetLoggedIn( name, pass );
         return true;
     }
     else
@@ -56,6 +39,39 @@ bool NxProtector::Login( QString name, QString pass )
         return false;
     }
     return false;
+}
+
+bool NxProtector::LoginForDebug()
+{
+    const QString debugFile = QCoreApplication::applicationDirPath() + "/debug.txt";
+    if ( !QFile::exists( debugFile ) )
+        return false;
+
+    SetLoggedIn( "Admin", QString() );
+    return true;
+}
+
+void NxProtector::SetLoggedIn( const QString& name, const QString& pass )
+{
+    m_pProfile = NxProfile::Create();
+    m_pProfile->SetID( name.trimmed().toLower() );
+    m_pProfile->SetName( name );
+    m_pProfile->SetPassword( pass );
+
+    if ( name == "Admin" )
+    {
+        m_pProfile->SetPermission( "ADMIN", true);
+    }
+    else if ( name == "Super" )
+    {
+        m_pProfile->SetPermission( "SUPER", true );
+    }
+    else if ( name == "Leader" )
+    {
+        m_pProfile->SetPermission( "LEADER", true );
+    }
+
+    qApp->postEvent( qApp, new NxEvent( NxEvent::eLoginEvent ) );
 }
 
 void NxProtector::Logout()
