@@ -31,6 +31,10 @@ NxMainWindow::NxMainWindow( QWidget* parent ) : QMainWindow( parent ), ui( new U
 {
     ui->setupUi( this );
 
+    // Tab chính: icon nằm trên chữ (XTabWidget, xem XTabBar::setToolButtonStyle).
+    ui->tabWidget->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+    ui->tabWidget->setIconTextSpacing( 4 );
+
     m_pMarkWindow = new NxMarkWindow();
     m_pTransferWindow = new NxTransferWindow();
     m_pLOTWindow = new NxLOTWindow();

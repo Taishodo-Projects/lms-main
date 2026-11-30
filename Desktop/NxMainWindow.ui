@@ -31,7 +31,7 @@
      <number>0</number>
     </property>
     <item row="0" column="0">
-     <widget class="QTabWidget" name="tabWidget">
+     <widget class="XTabWidget" name="tabWidget">
       <property name="currentIndex">
        <number>1</number>
       </property>
@@ -413,6 +413,14 @@
   </action>
  </widget>
  <layoutdefault spacing="6" margin="11"/>
+ <customwidgets>
+  <customwidget>
+   <class>XTabWidget</class>
+   <extends>QTabWidget</extends>
+   <header location="global">XTabWidget.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources>
   <include location="../Assets/Icons/icons.qrc"/>
  </resources>
