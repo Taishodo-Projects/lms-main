@@ -1,0 +1,8 @@
+/* Thanh cuộn mảnh, không có nút mũi tên. */
+QScrollBar:vertical   { background: transparent; width: 10px;  margin: 2px; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
+QScrollBar::handle:vertical   { background: #C9D2DE; border-radius: 3px; min-height: 30px; }
+QScrollBar::handle:horizontal { background: #C9D2DE; border-radius: 3px; min-width: 30px; }
+QScrollBar::handle:hover { background: #9AA5B4; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: transparent; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }

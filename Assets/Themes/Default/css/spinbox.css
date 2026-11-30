@@ -1,0 +1,37 @@
+QSpinBox, QDoubleSpinBox {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #D3DBE6;
+    border-radius: 8px;
+    padding: 4px 8px;
+    selection-background-color: #2563EB;
+    selection-color: #FFFFFF;
+}
+QSpinBox:hover, QDoubleSpinBox:hover       { border-color: #B8C4D6; }
+QSpinBox:focus, QDoubleSpinBox:focus       { border-color: #2563EB; }
+QSpinBox:disabled, QDoubleSpinBox:disabled { background-color: #F5F7FA; border-color: #E3E8EF; color: #A3ACB9; }
+
+/* Nút tăng/giảm: cột bên phải, mũi tên chữ V. */
+QSpinBox, QDoubleSpinBox { padding-right: 24px; }
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: border;
+    width: 22px;
+    border: none;
+    border-left: 1px solid #E3E8EF;
+    background: transparent;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    subcontrol-position: top right;
+    border-top-right-radius: 8px;
+}
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-position: bottom right;
+    border-bottom-right-radius: 8px;
+}
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover     { background: #EEF2F7; }
+QSpinBox::up-button:pressed, QDoubleSpinBox::up-button:pressed,
+QSpinBox::down-button:pressed, QDoubleSpinBox::down-button:pressed { background: #E3E8EF; }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow     { image: url(#image-dir/chevron-up.png);   width: 10px; height: 10px; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image: url(#image-dir/chevron-down.png); width: 10px; height: 10px; }

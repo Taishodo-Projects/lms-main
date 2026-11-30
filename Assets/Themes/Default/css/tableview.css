@@ -1,0 +1,35 @@
+/* Bảng: thẻ trắng bo góc, đường lưới nhạt, hàng chọn nền xanh nhạt. */
+QTableView {
+    background-color: #FFFFFF;
+    alternate-background-color: #F8FAFD;
+    color: #1F2937;
+    border: 1px solid #E3E8EF;
+    border-radius: 10px;
+    gridline-color: #EEF1F5;
+    selection-background-color: #E8F0FE;
+    selection-color: #1F2937;
+}
+
+QHeaderView {
+    background-color: transparent;
+}
+QHeaderView::section {
+    background-color: #F7F9FC;
+    color: #6B7280;
+    border: none;
+    border-bottom: 1px solid #E3E8EF;
+    border-right: 1px solid #EEF1F5;
+    padding: 6px 8px;
+    font-weight: 600;
+}
+QHeaderView::section:vertical {
+    border-bottom: 1px solid #EEF1F5;
+    border-right: 1px solid #E3E8EF;
+    padding: 4px 8px;
+}
+QTableCornerButton::section {
+    background-color: #F7F9FC;
+    border: none;
+    border-bottom: 1px solid #E3E8EF;
+    border-right: 1px solid #E3E8EF;
+}

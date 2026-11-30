@@ -1,0 +1,12 @@
+QToolBar {
+    background-color: transparent;
+    border: none;
+    spacing: 4px;
+    padding: 4px;
+}
+QToolBar::separator {
+    background-color: #E3E8EF;
+    width: 1px;
+    height: 1px;
+    margin: 4px 6px;
+}

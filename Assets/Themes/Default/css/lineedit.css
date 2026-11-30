@@ -1,0 +1,14 @@
+/* Ô nhập: nền trắng, viền mảnh bo góc, viền xanh khi đang nhập. */
+QLineEdit {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #D3DBE6;
+    border-radius: 8px;
+    padding: 4px 8px;
+    selection-background-color: #2563EB;
+    selection-color: #FFFFFF;
+}
+QLineEdit:hover    { border-color: #B8C4D6; }
+QLineEdit:focus    { border-color: #2563EB; }
+QLineEdit:disabled { background-color: #F5F7FA; border-color: #E3E8EF; color: #A3ACB9; }
+QLineEdit[readOnly="true"] { background-color: #F8FAFD; }

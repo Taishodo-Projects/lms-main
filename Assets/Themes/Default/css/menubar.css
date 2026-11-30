@@ -1,0 +1,10 @@
+QMenuBar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E3E8EF;
+}
+QMenuBar::item {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: transparent;
+}
+QMenuBar::item:selected { background-color: #EEF2F7; }

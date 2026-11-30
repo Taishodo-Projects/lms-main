@@ -1,0 +1,31 @@
+QComboBox {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #D3DBE6;
+    border-radius: 8px;
+    padding: 4px 8px;
+}
+QComboBox:hover    { border-color: #B8C4D6; }
+QComboBox:focus, QComboBox:on { border-color: #2563EB; }
+QComboBox:disabled { background-color: #F5F7FA; border-color: #E3E8EF; color: #A3ACB9; }
+
+/* Danh sách xổ xuống */
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    border: 1px solid #E3E8EF;
+    outline: none;
+    padding: 4px;
+    selection-background-color: #E8F0FE;
+    selection-color: #1D4ED8;
+}
+
+/* Phần xổ xuống: không viền, mũi tên chữ V. */
+QComboBox { padding-right: 26px; }
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    width: 24px;
+    border: none;
+    background: transparent;
+}
+QComboBox::down-arrow { image: url(#image-dir/chevron-down.png); width: 10px; height: 10px; }

@@ -1,0 +1,35 @@
+/* Tab của XTabWidget (tab chính): mỗi tab cách mép thanh tab và cách nhau,
+   nền bo góc khi rê chuột / đang chọn, tab đang chọn tô màu nhấn xanh. */
+/* Tab chính: tô nền trắng cho cả XTabWidget (cần Qt::WA_StyledBackground trên
+   tab widget, xem NxMainWindow); vùng nội dung (pane) cùng màu với cột tab:
+   cả tab widget là một khối trắng. Các tab xếp từ trên xuống. */
+XTabWidget {
+    background: #FFFFFF;
+    border: 1px solid #E3E8EF;
+    border-radius: 14px;
+}
+/* Pane phủ lên mép trên/phải/dưới của tab widget, nên tự vẽ lại phần viền đó
+   (cùng màu, cùng bo góc) để viền chạy liền quanh cả khối. Viền trái là đường
+   mờ (nhạt hơn viền ngoài) ngăn cột tab với nội dung. */
+XTabWidget::pane {
+    background: #FFFFFF;
+    border: 1px solid #E3E8EF;
+    border-left: 1px solid #EDF0F5;
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+}
+XTabBar {
+    background: transparent;
+    border: none;
+}
+XTabBar::tab {
+    margin: 4px 6px;
+    padding: 6px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #6B7280;
+}
+XTabBar::tab:hover    { background: #EEF2F7; color: #1F2937; }
+XTabBar::tab:selected { background: #006399; color: #FFFFFF; }
+XTabBar::tab:disabled { color: #A3ACB9; }

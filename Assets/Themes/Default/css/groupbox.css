@@ -1,0 +1,15 @@
+/* Group box như một thẻ trắng bo góc, tiêu đề nằm phía trên thẻ. */
+QGroupBox {
+    background-color: #FFFFFF;
+    border: 1px solid #E3E8EF;
+    border-radius: 12px;
+    margin-top: 22px;
+    padding: 8px 6px 6px 6px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 10px;
+    padding: 0px 4px;
+    color: #6B7280;
+}

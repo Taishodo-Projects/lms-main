@@ -1,0 +1,11 @@
+QProgressBar {
+    background-color: #E5EAF1;
+    color: #1F2937;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+}
+QProgressBar::chunk {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #3B82F6, stop:1 #2563EB);
+    border-radius: 6px;
+}

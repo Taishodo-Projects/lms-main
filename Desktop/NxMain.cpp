@@ -4,6 +4,7 @@
 #include "QLocalSocket"
 #include "QLocalServer"
 #include "QStyleFactory"
+#include "QStyleHints"
 
 #include "NxLicense.h"
 #include "NxDatabase.h"
@@ -30,6 +31,8 @@ int main( int argc, char* argv[] )
 {
     QApplication a( argc, argv );
     a.setStyle( "fusion" );
+    // Fusion (Qt 6.5+) theo chế độ sáng/tối của hệ điều hành: luôn dùng giao diện sáng.
+    a.styleHints()->setColorScheme( Qt::ColorScheme::Light );
 
     const QString serverName = "LMS-LOCAL-SERVER";
     if ( IsRunning( serverName ) )

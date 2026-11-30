@@ -7,10 +7,42 @@
 #include "QToolTip"
 #include "QJsonDocument"
 #include "QJsonObject"
+#include "QJsonArray"
+#include "QRegularExpression"
+#include "QStyle"
 
 #include "NxFileManager.h"
 #include "NxSettings.h"
 #include "NxEvent.h"
+
+namespace
+{
+    // Tìm file trong thư mục, không phân biệt hoa thường (Linux phân biệt: Color.json khác color.json).
+    QString FindFileNoCase( const QString& dir, const QString& name )
+    {
+        const QFileInfoList files = QDir( dir ).entryInfoList( QDir::Files );
+        for ( auto& file : files )
+        {
+            if ( file.fileName().compare( name, Qt::CaseInsensitive ) == 0 )
+                return file.absoluteFilePath();
+        }
+        return dir + "/" + name;
+    }
+
+    // Màu dạng "#RRGGBB", "#AARRGGBB", tên SVG, "rgb(r, g, b)" hoặc "rgba(r, g, b, a)" (a: 0-255).
+    QColor ParseColor( const QString& text )
+    {
+        static const QRegularExpression rgb(
+            QStringLiteral( "^\\s*rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)\\s*(?:,\\s*(\\d+)\\s*)?\\)\\s*$" ) );
+        const QRegularExpressionMatch match = rgb.match( text );
+        if ( match.hasMatch() )
+        {
+            const int alpha = match.captured( 4 ).isEmpty() ? 255 : match.captured( 4 ).toInt();
+            return QColor( match.captured( 1 ).toInt(), match.captured( 2 ).toInt(), match.captured( 3 ).toInt(), alpha );
+        }
+        return QColor::fromString( text.trimmed() );
+    }
+}
 
 void MakeTransparentWindow( QWidget* pWidget )
 {
@@ -178,7 +210,7 @@ void NxTheme::LoadStyleSheets()
 
 void NxTheme::LoadColors()
 {
-    QString fileName = QString( "%1/data/color.json" ).arg( m_themeDir );
+    QString fileName = FindFileNoCase( m_themeDir + "/data", "color.json" );
     QFile file( fileName );
 
     if ( !file.open( QIODevice::ReadOnly ) )
@@ -231,6 +263,36 @@ void NxTheme::LoadPalette()
         {"Accent",QPalette::Accent},
         {"NColorRoles",QPalette::NColorRoles}
     };
+
+    // data/Palettes.json: { "Palettes": [ { "Group": "All", "Role": "Window", "Color": "#F3F6FB" }, ... ] }
+    QFile file( FindFileNoCase( m_themeDir + "/data", "Palettes.json" ) );
+    if ( !file.open( QIODevice::ReadOnly ) )
+        return;
+    const QJsonArray items = QJsonDocument::fromJson( file.readAll() ).object().value( "Palettes" ).toArray();
+    file.close();
+    if ( items.isEmpty() )
+        return;
+
+    // Bắt đầu từ bảng màu chuẩn của style, rồi ghi đè các màu trong file.
+    // Nhóm "All" áp trước, các nhóm riêng (Disabled, Inactive...) áp sau để ghi đè lên.
+    QPalette palette = qApp->style()->standardPalette();
+    for ( bool allGroup : { true, false } )
+    {
+        for ( const auto& value : items )
+        {
+            const QJsonObject item = value.toObject();
+            auto group = colorGroup.find( item.value( "Group" ).toString() );
+            auto role = colorRoles.find( item.value( "Role" ).toString() );
+            if ( group == colorGroup.end() || role == colorRoles.end() )
+                continue;
+            if ( ( group->second == QPalette::All ) != allGroup )
+                continue;
+            const QColor color = ParseColor( item.value( "Color" ).toString() );
+            if ( color.isValid() )
+                palette.setColor( group->second, role->second, color );
+        }
+    }
+    qApp->setPalette( palette );
 }
 
 void NxTheme::OnThemeChanged( const QString& )

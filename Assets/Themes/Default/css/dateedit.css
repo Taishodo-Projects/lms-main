@@ -1,0 +1,8 @@
+QDateEdit, QTimeEdit, QDateTimeEdit {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #D3DBE6;
+    border-radius: 8px;
+    padding: 4px 8px;
+}
+QDateEdit:focus, QTimeEdit:focus, QDateTimeEdit:focus { border-color: #2563EB; }

@@ -1,0 +1,8 @@
+QTreeView {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #E3E8EF;
+    border-radius: 10px;
+    selection-background-color: #E8F0FE;
+    selection-color: #1F2937;
+}

@@ -123,6 +123,9 @@
    </item>
    <item row="5" column="0" colspan="3">
     <widget class="QPushButton" name="btnLogin">
+     <property name="class" stdset="0">
+      <string>primary</string>
+     </property>
      <property name="minimumSize">
       <size>
        <width>100</width>

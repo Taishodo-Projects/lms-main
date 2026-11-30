@@ -1,0 +1,10 @@
+QPlainTextEdit, QTextEdit {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #D3DBE6;
+    border-radius: 8px;
+    padding: 4px;
+    selection-background-color: #2563EB;
+    selection-color: #FFFFFF;
+}
+QPlainTextEdit:focus, QTextEdit:focus { border-color: #2563EB; }
