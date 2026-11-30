@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 #include "QString"
 #include "QSettings"
 
@@ -44,8 +45,12 @@ public:
     void Load();
     void Save();
 private:
+    QVariant Value( QAnyStringView key );
+
     QString m_regPath;
-    std::map<QAnyStringView, QVariant> m_defaultValues;
-    std::map<QAnyStringView, QVariant> m_dataLoaded;
-    std::map<QAnyStringView, QVariant> m_dataToSave;
+    // QString keys own their text: a QAnyStringView key would point into the caller's string
+    // (e.g. the list returned by allKeys() in Load()) and dangle once that string is gone.
+    std::map<QString, QVariant> m_defaultValues;
+    std::map<QString, QVariant> m_dataLoaded;
+    std::map<QString, QVariant> m_dataToSave;
 };

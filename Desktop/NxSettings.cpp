@@ -47,85 +47,58 @@ HxRegistrySetting::HxRegistrySetting() :
     m_defaultValues[ RegMarkingResult ] = value( RegMarkingResult, "MR30101" );
 }
 
-HxRegistrySetting& HxRegistrySetting::operator = ( const HxRegistrySetting& other)
+// QSettings cannot be copied: only the cached values are. The registry path and the default
+// values are the same for every instance.
+HxRegistrySetting& HxRegistrySetting::operator = ( const HxRegistrySetting& other )
 {
-    HxRegistrySetting setting;
-    setting.m_dataLoaded = other.m_dataLoaded;
-    setting.m_dataToSave = other.m_dataToSave;
-    return setting;
+    m_dataLoaded = other.m_dataLoaded;
+    m_dataToSave = other.m_dataToSave;
+    return *this;
+}
+
+// The loaded value of key, else the registry value (then kept as loaded), else its default value,
+// else an invalid QVariant (false, 0, 0.0 or a null QString once converted).
+QVariant HxRegistrySetting::Value( QAnyStringView key )
+{
+    const QString name = key.toString();
+
+    auto loaded = m_dataLoaded.find( name );
+    if ( loaded != m_dataLoaded.end() )
+        return loaded->second;
+
+    if ( contains( key ) )
+        return m_dataLoaded[ name ] = value( key );
+
+    auto defaultValue = m_defaultValues.find( name );
+    if ( defaultValue != m_defaultValues.end() )
+        return defaultValue->second;
+
+    return QVariant();
 }
 
 bool HxRegistrySetting::Bool( QAnyStringView key )
 {
-    if ( m_dataLoaded.find( key ) != m_dataLoaded.end() )
-        return m_dataLoaded[ key ].toBool();
-
-    if ( contains( key ) )
-    {
-        m_dataLoaded[ key ] = value( key );
-        return m_dataLoaded[ key ].toBool();
-    }
-
-    if ( m_defaultValues.find( key ) != m_defaultValues.end() )
-        return m_defaultValues[ key ].toBool();
-
-    return false;
+    return Value( key ).toBool();
 }
 
 int HxRegistrySetting::Int( QAnyStringView key )
 {
-    if ( m_dataLoaded.find( key ) != m_dataLoaded.end() )
-        return m_dataLoaded[ key ].toInt();
-
-    if ( contains( key ) )
-    {
-        m_dataLoaded[ key ] = value( key );
-        return m_dataLoaded[ key ].toInt();
-    }
-
-    if ( m_defaultValues.find( key ) != m_defaultValues.end() )
-        return m_defaultValues[ key ].toInt();
-
-    return 0;
+    return Value( key ).toInt();
 }
 
 double HxRegistrySetting::Double( QAnyStringView key )
 {
-    if ( m_dataLoaded.find( key ) != m_dataLoaded.end() )
-        return m_dataLoaded[ key ].toDouble();
-
-    if ( contains( key ) )
-    {
-        m_dataLoaded[ key ] = value( key );
-        return m_dataLoaded[ key ].toDouble();
-    }
-
-    if ( m_defaultValues.find( key ) != m_defaultValues.end() )
-        return m_defaultValues[ key ].toDouble();
-
-    return 0.0;
+    return Value( key ).toDouble();
 }
 
 QString HxRegistrySetting::String( QAnyStringView key )
 {
-    if ( m_dataLoaded.find( key ) != m_dataLoaded.end() )
-        return m_dataLoaded[ key ].toString();
-
-    if ( contains( key ) )
-    {
-        m_dataLoaded[ key ] = value( key );
-        return m_dataLoaded[ key ].toString();
-    }
-
-    if ( m_defaultValues.find( key ) != m_defaultValues.end() )
-        return m_defaultValues[ key ].toString();
-
-    return QString();
+    return Value( key ).toString();
 }
 
 void HxRegistrySetting::Set( QAnyStringView key, const QVariant& value )
 {
-    m_dataToSave[ key ] = value;
+    m_dataToSave[ key.toString() ] = value;
 }
 
 void HxRegistrySetting::Clear()
