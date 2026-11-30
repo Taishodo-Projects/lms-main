@@ -1,11 +1,11 @@
 #include "NxDataTable.h"
 
-NxDataTable::NxDataTable() : QStandardItemModel( nullptr )
+NxDataTable::NxDataTable() : XStandardItemModel( nullptr )
 {
 
 }
 
-NxDataTable::NxDataTable( int rows, int cols ) : QStandardItemModel( rows, cols, nullptr )
+NxDataTable::NxDataTable( int rows, int cols ) : XStandardItemModel( rows, cols, nullptr )
 {
 
 }
