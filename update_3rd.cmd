@@ -5,7 +5,12 @@ rem Usage: update_3rd.cmd [--target OS-ARCH] [--force]
 rem
 rem   --target OS-ARCH   Section of ThirdParty.txt to use, e.g. Windows-AMD64, Windows-ARM64.
 rem                      Default: detected from this machine.
-rem   --force            Download and extract again even if a package is already installed.
+rem   --force            Download and extract again even if a package is up to date.
+rem
+rem A package is installed again when its file changed at the source, even under the same URL
+rem (e.g. a release asset uploaded again). Checked from the ETag / Last-Modified / Content-Length
+rem HTTP headers of a URL, or the SHA-256 of a local file. Files that the new version no longer
+rem has are left in place.
 rem
 rem ThirdParty.txt format:
 rem   [ OS - ARCH ]      OS = Windows, Linux, MacOS; ARCH = AMD64, ARM64 (case and spaces ignored)
@@ -187,19 +192,47 @@ set "PKG_ZIP=%DOWNLOAD_DIR%\%ZIP_NAME%"
 set "PKG_PART=%DOWNLOAD_DIR%\%ZIP_NAME%.part"
 set "MARKER=%MARKER_DIR%\%ZIP_NAME%"
 
-rem The marker stores the source, so a changed URL with the same file name is installed again.
+set "IS_URL="
+if not "%PKG_SRC:://=%"=="%PKG_SRC%" set "IS_URL=1"
+if not defined IS_URL call :local_path
+call :get_stamp
+
+rem The marker holds the source (line 1) and the stamp (line 2) of the installed package, so a
+rem changed URL with the same file name, or a new file behind the same URL, is installed again.
 if "%FORCE%"=="1" goto :install_start
 if not exist "%MARKER%" goto :install_start
+rem FOR /F reads lines ending in CRLF or LF (a marker written by update_3rd.sh in Git Bash).
 set "OLD_SRC="
-set /p OLD_SRC=<"%MARKER%"
+set "OLD_STAMP="
+for /f "usebackq delims=" %%M in ("%MARKER%") do (
+    if not defined OLD_SRC (set "OLD_SRC=%%M") else if not defined OLD_STAMP set "OLD_STAMP=%%M"
+)
 if not "%OLD_SRC%"=="%PKG_SRC%" goto :install_start
-echo --- %ZIP_NAME%: already installed, skipped
+if not defined STAMP goto :install_keep
+
+set "SAME_STAMP="
+setlocal EnableDelayedExpansion
+set "RESULT="
+if "!OLD_STAMP!"=="!STAMP!" set "RESULT=1"
+endlocal & set "SAME_STAMP=%RESULT%"
+if defined SAME_STAMP goto :install_skip
+
+if defined OLD_STAMP echo --- %ZIP_NAME%: changed at the source, installing again
+if not defined OLD_STAMP echo --- %ZIP_NAME%: installed without a version stamp, installing again
+goto :install_start
+
+:install_keep
+echo [WARN] %ZIP_NAME%: cannot check the source for a newer file, keeping the installed one
+exit /b 0
+
+:install_skip
+echo --- %ZIP_NAME%: up to date, skipped
 exit /b 0
 
 :install_start
 if exist "%PKG_PART%" del /f /q "%PKG_PART%"
 echo --- %ZIP_NAME%: fetching "%PKG_SRC%"
-if "%PKG_SRC:://=%"=="%PKG_SRC%" goto :fetch_local
+if not defined IS_URL goto :fetch_local
 if defined HAVE_CURL (
     curl -fL --retry 3 --progress-bar -o "%PKG_PART%" "%PKG_SRC%"
 ) else (
@@ -209,12 +242,6 @@ if errorlevel 1 goto :fetch_failed
 goto :fetched
 
 :fetch_local
-rem Absolute (C:\... or \\server\share\...) or relative to ThirdParty.txt.
-set "PKG_LOCAL=%PKG_SRC:/=\%"
-if "%PKG_LOCAL:~1,1%"==":" goto :copy_local
-if "%PKG_LOCAL:~0,2%"=="\\" goto :copy_local
-set "PKG_LOCAL=%ROOT_DIR%\%PKG_LOCAL%"
-:copy_local
 copy /y "%PKG_LOCAL%" "%PKG_PART%" >nul
 if errorlevel 1 goto :fetch_failed
 
@@ -232,7 +259,10 @@ if errorlevel 1 goto :extract_failed
 
 rem Delayed expansion writes the URL as-is, even with & or other special characters.
 setlocal EnableDelayedExpansion
->"!MARKER!" echo(!PKG_SRC!
+>"!MARKER!" (
+    echo(!PKG_SRC!
+    echo(!STAMP!
+)
 endlocal
 del /f /q "%PKG_ZIP%"
 echo --- %ZIP_NAME%: done
@@ -249,6 +279,81 @@ exit /b 1
 
 
 rem ---------------------------------------------------------------------------
+rem In: PKG_SRC. Out: PKG_LOCAL = the local source, absolute (C:\... or \\server\share\...)
+rem as-is, otherwise relative to ThirdParty.txt.
+:local_path
+set "PKG_LOCAL=%PKG_SRC:/=\%"
+if "%PKG_LOCAL:~1,1%"==":" exit /b 0
+if "%PKG_LOCAL:~0,2%"=="\\" exit /b 0
+set "PKG_LOCAL=%ROOT_DIR%\%PKG_LOCAL%"
+exit /b 0
+
+
+rem ---------------------------------------------------------------------------
+rem In: IS_URL, PKG_SRC or PKG_LOCAL. Out: STAMP = version stamp of the source, empty if unknown.
+rem   URL:   ETag, Last-Modified and Content-Length of the final response (after redirects),
+rem          quotes removed. Same format as update_3rd.sh, so both can share ThirdParty\.
+rem          Empty when the server cannot be reached or sends neither ETag nor Last-Modified.
+rem   local: its SHA-256. Empty if the file does not exist.
+:get_stamp
+set "STAMP="
+if not defined IS_URL goto :local_stamp
+set "R_ETAG="
+set "R_MODIFIED="
+set "R_LENGTH="
+if defined HAVE_CURL (
+    for /f "usebackq tokens=1,* delims=:" %%A in (`curl -fsIL --retry 2 --connect-timeout 15 --max-time 60 "%PKG_SRC%" 2^>nul`) do (
+        set "H_NAME=%%A"
+        set "H_VALUE=%%B"
+        call :stamp_header
+    )
+) else (
+    for /f "usebackq tokens=1,* delims=:" %%A in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r = Invoke-WebRequest -UseBasicParsing -Method Head -Uri $env:PKG_SRC; 'etag: ' + $r.Headers['ETag']; 'last-modified: ' + $r.Headers['Last-Modified']; 'content-length: ' + $r.Headers['Content-Length'] } catch {}"`) do (
+        set "H_NAME=%%A"
+        set "H_VALUE=%%B"
+        call :stamp_header
+    )
+)
+if not defined R_ETAG if not defined R_MODIFIED exit /b 0
+set "STAMP=etag=%R_ETAG%; last-modified=%R_MODIFIED%; length=%R_LENGTH%"
+exit /b 0
+
+:local_stamp
+if not exist "%PKG_LOCAL%" exit /b 0
+for /f "skip=1 delims=" %%H in ('certutil -hashfile "%PKG_LOCAL%" SHA256 2^>nul') do (
+    if not defined STAMP set "STAMP=%%H"
+)
+if not defined STAMP exit /b 0
+rem On failure certutil prints "CertUtil: ..." messages instead of the hash.
+if not "%STAMP::=%"=="%STAMP%" (
+    set "STAMP="
+    exit /b 0
+)
+rem Older certutil prints the hash with spaces between the bytes.
+set "STAMP=sha256=%STAMP: =%"
+exit /b 0
+
+
+rem ---------------------------------------------------------------------------
+rem In: H_NAME, H_VALUE = one header line split at the first ":". A status line (HTTP/...)
+rem starts the next response of a redirect, so only the headers of the last one are kept.
+:stamp_header
+if /i "%H_NAME:~0,5%"=="HTTP/" (
+    set "R_ETAG="
+    set "R_MODIFIED="
+    set "R_LENGTH="
+    exit /b 0
+)
+if not defined H_VALUE exit /b 0
+set "H_VALUE=%H_VALUE:"=%"
+for /f "tokens=* delims= " %%V in ("%H_VALUE%") do set "H_VALUE=%%V"
+if /i "%H_NAME%"=="etag" set "R_ETAG=%H_VALUE%"
+if /i "%H_NAME%"=="last-modified" set "R_MODIFIED=%H_VALUE%"
+if /i "%H_NAME%"=="content-length" set "R_LENGTH=%H_VALUE%"
+exit /b 0
+
+
+rem ---------------------------------------------------------------------------
 :usage
 echo Download and extract the third-party packages listed in ThirdParty.txt.
 echo.
@@ -256,7 +361,12 @@ echo Usage: %SCRIPT_NAME% [--target OS-ARCH] [--force]
 echo.
 echo   --target OS-ARCH   Section of ThirdParty.txt to use, e.g. Windows-AMD64, Windows-ARM64.
 echo                      Default: detected from this machine.
-echo   --force            Download and extract again even if a package is already installed.
+echo   --force            Download and extract again even if a package is up to date.
+echo.
+echo A package is installed again when its file changed at the source, even under the same URL
+echo ^(e.g. a release asset uploaded again^). Checked from the ETag / Last-Modified / Content-Length
+echo HTTP headers of a URL, or the SHA-256 of a local file. Files that the new version no longer
+echo has are left in place.
 echo.
 echo ThirdParty.txt format:
 echo   [ OS - ARCH ]      OS = Windows, Linux, MacOS; ARCH = AMD64, ARM64 (case and spaces ignored)

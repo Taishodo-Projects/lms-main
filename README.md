@@ -14,7 +14,12 @@ How to setup environment.
 
     Options:
         --target <OS>-<ARCH>    Use another section, e.g. --target Windows-AMD64
-        --force                 Download and extract again even if already installed
+        --force                 Download and extract again even if up to date
+
+    Run it again after a package changed: a package whose file changed at the source is
+    installed again, even under the same URL (e.g. a release asset uploaded again).
+    It is checked from the HTTP headers (ETag / Last-Modified / Content-Length) of a URL,
+    or the SHA-256 of a local file, recorded in ThirdParty/.installed/.
 
 
 2. Run configuration

@@ -5,7 +5,12 @@
 #
 #   --target <OS>-<ARCH>   Section of ThirdParty.txt to use, e.g. Linux-AMD64, MacOS-ARM64.
 #                          Default: detected from this machine.
-#   --force                Download and extract again even if a package is already installed.
+#   --force                Download and extract again even if a package is up to date.
+#
+# A package is installed again when its file changed at the source, even under the same URL
+# (e.g. a release asset uploaded again). Checked from the ETag / Last-Modified / Content-Length
+# HTTP headers of a URL, or the SHA-256 of a local file. Files that the new version no longer
+# has are left in place.
 #
 # ThirdParty.txt format:
 #   [ <OS> - <ARCH> ]      OS = Windows | Linux | MacOS, ARCH = AMD64 | ARM64 (case and spaces ignored)
@@ -23,8 +28,9 @@ MARKER_DIR="$OUT_DIR/.installed"
 TARGET=""
 FORCE=0
 
+# The comment block at the top of this file.
 usage() {
-    sed -n '2,13s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+    awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"
 }
 
 die() {
@@ -63,6 +69,57 @@ zip_name_of() {
     printf '%s' "${s##*\\}"
 }
 
+# Absolute path of a local source: absolute as-is (or a Windows drive in Git Bash),
+# otherwise relative to ThirdParty.txt.
+local_path() {
+    case "$1" in
+        /*|[A-Za-z]:*) printf '%s' "$1" ;;
+        *)             printf '%s' "$ROOT_DIR/$1" ;;
+    esac
+}
+
+# Version stamp of a URL: ETag, Last-Modified and Content-Length of the final response (after
+# redirects), quotes removed. Same format as update_3rd.cmd, so both can share ThirdParty/.
+# Prints nothing when the server cannot be reached or sends neither ETag nor Last-Modified.
+remote_stamp() {
+    local headers
+    if command -v curl >/dev/null 2>&1; then
+        headers="$(curl -fsIL --retry 2 --connect-timeout 15 --max-time 60 "$1" 2>/dev/null)" || return 0
+    elif command -v wget >/dev/null 2>&1; then
+        headers="$(wget -S --spider --timeout=15 "$1" 2>&1)" || return 0
+    else
+        return 0
+    fi
+    printf '%s\n' "$headers" | tr -d '\r' | awk '
+        { sub(/^[ \t]+/, "") }
+        /^HTTP\// { etag = ""; modified = ""; length_ = ""; next }
+        {
+            name = tolower($0); sub(/:.*/, "", name)
+            value = $0; sub(/^[^:]*:[ \t]*/, "", value); gsub(/"/, "", value)
+        }
+        name == "etag"           { etag = value }
+        name == "last-modified"  { modified = value }
+        name == "content-length" { length_ = value }
+        END {
+            if (etag != "" || modified != "")
+                printf "etag=%s; last-modified=%s; length=%s", etag, modified, length_
+        }'
+}
+
+# Version stamp of a local file: its SHA-256. Prints nothing if the file does not exist.
+local_stamp() {
+    [[ -f "$1" ]] || return 0
+    local sum
+    if command -v sha256sum >/dev/null 2>&1; then
+        sum="$(sha256sum < "$1")"
+    elif command -v shasum >/dev/null 2>&1; then
+        sum="$(shasum -a 256 < "$1")"
+    else
+        return 0
+    fi
+    printf 'sha256=%s' "${sum%% *}" | tr '[:upper:]' '[:lower:]'
+}
+
 # fetch <url-or-path> <dest-file>
 fetch() {
     local src="$1" dest="$2"
@@ -77,11 +134,7 @@ fetch() {
             die "curl or wget is required to download $src"
         fi
     else
-        case "$src" in
-            /*|[A-Za-z]:*) ;;                 # absolute path (or Windows drive in Git Bash)
-            *) src="$ROOT_DIR/$src" ;;        # relative to ThirdParty.txt
-        esac
-        cp "$src" "$dest"
+        cp "$(local_path "$src")" "$dest"
     fi
 }
 
@@ -104,10 +157,35 @@ install_package() {
     local zip="$DOWNLOAD_DIR/$name"
     local marker="$MARKER_DIR/$name"
 
-    # The marker stores the source, so a changed URL with the same file name is installed again.
-    if [[ $FORCE -eq 0 && -f "$marker" && "$(cat "$marker")" == "$src" ]]; then
-        echo "--- $name: already installed, skipped"
-        return 0
+    local stamp
+    if [[ "$src" == *://* ]]; then
+        stamp="$(remote_stamp "$src")"
+    else
+        stamp="$(local_stamp "$(local_path "$src")")"
+    fi
+
+    # The marker holds the source (line 1) and the stamp (line 2) of the installed package, so a
+    # changed URL with the same file name, or a new file behind the same URL, is installed again.
+    if [[ $FORCE -eq 0 && -f "$marker" ]]; then
+        local old_src="" old_stamp=""
+        { IFS= read -r old_src; IFS= read -r old_stamp; } < "$marker" || true
+        old_src="${old_src%$'\r'}"         # written by update_3rd.cmd
+        old_stamp="${old_stamp%$'\r'}"
+        if [[ "$old_src" == "$src" ]]; then
+            if [[ -z "$stamp" ]]; then
+                echo "[WARN] $name: cannot check the source for a newer file, keeping the installed one"
+                return 0
+            fi
+            if [[ "$old_stamp" == "$stamp" ]]; then
+                echo "--- $name: up to date, skipped"
+                return 0
+            fi
+            if [[ -n "$old_stamp" ]]; then
+                echo "--- $name: changed at the source, installing again"
+            else
+                echo "--- $name: installed without a version stamp, installing again"
+            fi
+        fi
     fi
 
     rm -f "$zip.part"
@@ -121,7 +199,7 @@ install_package() {
     echo "--- $name: extracting into $OUT_DIR"
     extract "$zip" "$OUT_DIR" || die "$name: failed to extract $zip"
 
-    printf '%s\n' "$src" > "$marker"
+    printf '%s\n%s\n' "$src" "$stamp" > "$marker"
     rm -f "$zip"
     echo "--- $name: done"
 }
