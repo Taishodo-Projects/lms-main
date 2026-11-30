@@ -171,7 +171,7 @@
          <normaloff>:/iris_scan_48px.png</normaloff>:/iris_scan_48px.png</iconset>
        </attribute>
        <attribute name="title">
-        <string>Chương trình IV</string>
+        <string>C.trình IV</string>
        </attribute>
        <layout class="QGridLayout" name="gridLayout_8">
         <property name="leftMargin">

@@ -34,6 +34,10 @@ NxMainWindow::NxMainWindow( QWidget* parent ) : QMainWindow( parent ), ui( new U
     // Tab chính: icon nằm trên chữ (XTabWidget, xem XTabBar::setToolButtonStyle).
     ui->tabWidget->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
     ui->tabWidget->setIconTextSpacing( 4 );
+    ui->tabWidget->setTabPosition( QTabWidget::West );     // thanh tab nằm bên trái
+    ui->tabWidget->setRotateVerticalText( false );         // tab dọc: chữ nằm ngang dưới icon, không xoay 90°
+    // QTabWidget không tự vẽ nền từ style sheet: bật để theme tô được nền cả cột tab (XTabWidget { background: ... }).
+    ui->tabWidget->setAttribute( Qt::WA_StyledBackground );
 
     m_pMarkWindow = new NxMarkWindow();
     m_pTransferWindow = new NxTransferWindow();
