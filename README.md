@@ -6,6 +6,7 @@ How to setup environment.
 
         [ Linux - AMD64 ]
         https://github.com/Dev-Libraries/qt-builder/releases/download/v6.12.1/libqt_6.12.1-Ubuntu24.04-amd64.zip
+        https://github.com/Dev-Libraries/xqt/releases/download/v6.12.1/libxqt_6.12.1-Ubuntu24.04-amd64.zip
 
     Download the packages for this machine and extract them as-is into ThirdParty/:
         CMD/PS: update_3rd.cmd
@@ -24,7 +25,8 @@ How to setup environment.
                         Default: this machine. The OS must match this machine.
 
     generator.py sets LMS_TARGET_OS / LMS_TARGET_ARCH and runs CMake, which uses Qt from
-    ThirdParty/libqt_<version>/<OS>/<arch>/.
+    ThirdParty/libqt_<version>/<OS>/<arch>/ and xqt (X* subclasses of the Qt classes) from
+    ThirdParty/libxqt_<version>/<OS>/<arch>/, with the same <version> as Qt.
     Project files go to _ide/<os>.<arch>/, binaries to _build/<os>.<arch>/.
 
 

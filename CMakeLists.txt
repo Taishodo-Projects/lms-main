@@ -41,7 +41,8 @@ endif()
 # ---------------------------------------------------------------------------
 # Third-party packages in ThirdParty/ (installed by update_3rd.sh / update_3rd.cmd).
 #
-# The target selects ThirdParty/libqt_<version>/<LMS_TARGET_OS>/<LMS_TARGET_ARCH>:
+# The target selects ThirdParty/<package>_<version>/<LMS_TARGET_OS>/<LMS_TARGET_ARCH> of each package
+# (libqt = Qt, libxqt = xqt, the X* subclasses of the Qt classes):
 #   LMS_TARGET_OS   = Windows | Linux | MacOS
 #   LMS_TARGET_ARCH = amd64 | arm64
 # generator.py passes them as environment variables. They are cached, so a later re-configure
@@ -84,24 +85,34 @@ if(NOT LMS_TARGET_ARCH)
     endif()
 endif()
 
-# Newest libqt_<version> that has a build for the target.
-file(GLOB _qt_roots LIST_DIRECTORIES true "${LMS_THIRDPARTY_DIR}/libqt_*")
-list(SORT _qt_roots COMPARE NATURAL ORDER DESCENDING)
-set(LIBQT_DIR "")
-foreach(_root IN LISTS _qt_roots)
-    if(EXISTS "${_root}/${LMS_TARGET_OS}/${LMS_TARGET_ARCH}/lib/cmake/Qt6")
-        set(LIBQT_DIR "${_root}/${LMS_TARGET_OS}/${LMS_TARGET_ARCH}")
-        break()
-    endif()
-endforeach()
-if(NOT LIBQT_DIR)
-    message(FATAL_ERROR "Qt for ${LMS_TARGET_OS}/${LMS_TARGET_ARCH} not found in ${LMS_THIRDPARTY_DIR}.\n"
+# lms_find_thirdparty(<out_var> <name> <glob> <config_subdir>)
+#   Newest ThirdParty/<glob> that has a build for the target, i.e. <root>/<OS>/<ARCH>/<config_subdir>.
+#   Sets <out_var> to <root>/<OS>/<ARCH> and <out_var>_VERSION to the <version> of <root> = <package>_<version>.
+function(lms_find_thirdparty out_var name glob config_subdir)
+    file(GLOB _roots LIST_DIRECTORIES true "${LMS_THIRDPARTY_DIR}/${glob}")
+    list(SORT _roots COMPARE NATURAL ORDER DESCENDING)
+    foreach(_root IN LISTS _roots)
+        set(_dir "${_root}/${LMS_TARGET_OS}/${LMS_TARGET_ARCH}")
+        if(EXISTS "${_dir}/${config_subdir}")
+            get_filename_component(_root_name "${_root}" NAME)
+            string(REGEX REPLACE "^[^_]*_" "" _version "${_root_name}")
+            set(${out_var} "${_dir}" PARENT_SCOPE)
+            set(${out_var}_VERSION "${_version}" PARENT_SCOPE)
+            return()
+        endif()
+    endforeach()
+    message(FATAL_ERROR "${name} for ${LMS_TARGET_OS}/${LMS_TARGET_ARCH} not found in ${LMS_THIRDPARTY_DIR}.\n"
                         "Add its package to ThirdParty.txt and run update_3rd.")
-endif()
+endfunction()
+
+lms_find_thirdparty(LIBQT_DIR "Qt" "libqt_*" "lib/cmake/Qt6")
+# xqt is built against one exact Qt version, and its package carries that version.
+lms_find_thirdparty(LIBXQT_DIR "xqt ${LIBQT_DIR_VERSION}" "libxqt_${LIBQT_DIR_VERSION}" "lib/cmake/xqt")
 
 message(STATUS "Target: ${LMS_TARGET_OS}/${LMS_TARGET_ARCH}")
 message(STATUS "Qt:     ${LIBQT_DIR}")
-list(PREPEND CMAKE_PREFIX_PATH "${LIBQT_DIR}")
+message(STATUS "xqt:    ${LIBXQT_DIR}")
+list(PREPEND CMAKE_PREFIX_PATH "${LIBQT_DIR}" "${LIBXQT_DIR}")
 
 add_subdirectory(Desktop)
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT Desktop)

@@ -31,6 +31,15 @@ add_executable(${PROJECT_NAME} ${APP_TYPE} ${SOURCE_FILES} ${HEADER_FILES} ${UI_
 
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Gui Network SerialPort Sql Concurrent)
 
+# xqt packages hold Release libraries, on Windows also Debug ones. The other configurations
+# (RelWithDebInfo is the default) must use Release: MSVC would otherwise pick the Debug
+# libraries and fail on the runtime mismatch.
+set(CMAKE_MAP_IMPORTED_CONFIG_RELWITHDEBINFO Release)
+set(CMAKE_MAP_IMPORTED_CONFIG_MINSIZEREL Release)
+find_package(xqt REQUIRED COMPONENTS Core Gui Widgets Network SerialPort)
+unset(CMAKE_MAP_IMPORTED_CONFIG_RELWITHDEBINFO)
+unset(CMAKE_MAP_IMPORTED_CONFIG_MINSIZEREL)
+
 target_link_libraries(${PROJECT_NAME} PRIVATE
 Qt6::Core
 Qt6::Widgets
@@ -38,6 +47,11 @@ Qt6::Network
 Qt6::SerialPort
 Qt6::Sql
 Qt6::Concurrent
+xqt::Core
+xqt::Gui
+xqt::Widgets
+xqt::Network
+xqt::SerialPort
 )
 
 # Qt deploy
